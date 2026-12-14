@@ -25,6 +25,7 @@ const CameraRig = () => {
   const shake = useRef(0)
   const prev = useRef({ x: vehicle.x, z: vehicle.z })
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05)
     const narrow = size.width < 768
     if (camera instanceof PerspectiveCamera) {
       const nextFov = narrow ? 56 : 42
@@ -38,12 +39,12 @@ const CameraRig = () => {
     prev.current.z = vehicle.z
     const followYaw = vehicle.yaw + input.orbitYaw
     if (camYaw.current === null || jumped) camYaw.current = followYaw
-    else camYaw.current = dampAngle(camYaw.current, followYaw, 5.2, delta)
+    else camYaw.current = dampAngle(camYaw.current, followYaw, 5.2, dt)
 
     if (impactPulse.strength > 2.2) {
       shake.current = Math.min(0.55, shake.current + impactPulse.strength * 0.035)
     }
-    shake.current = Math.max(0, shake.current - delta * 2.8)
+    shake.current = Math.max(0, shake.current - dt * 2.8)
 
     const yaw = camYaw.current
     const distance = (ui.started ? (narrow ? 21.5 : 15.5) : narrow ? 16.5 : 11.5) * input.zoom
@@ -55,7 +56,7 @@ const CameraRig = () => {
       vehicle.z - Math.cos(yaw) * distance + Math.cos(performance.now() * 0.06) * quake * 0.35,
     )
     if (jumped) camera.position.copy(desired)
-    else camera.position.lerp(desired, 1 - Math.exp(-delta * 5.4))
+    else camera.position.lerp(desired, 1 - Math.exp(-dt * 5.4))
 
     const ahead = Math.max(-0.45, Math.min(1.35, vehicle.speed * 0.15))
     const targetX = vehicle.x + Math.sin(vehicle.yaw) * ahead
@@ -66,7 +67,7 @@ const CameraRig = () => {
       lookReady.current = true
     } else {
       lookTarget.set(targetX, targetY, targetZ)
-      look.lerp(lookTarget, 1 - Math.exp(-delta * 6.4))
+      look.lerp(lookTarget, 1 - Math.exp(-dt * 6.4))
     }
     camera.lookAt(look)
   })
@@ -99,7 +100,7 @@ const SceneReady = ({ onReady }: { onReady: () => void }) => {
 const Loop = () => {
   const lastVisit = useRef<string | null>(null)
   useFrame((state, delta) => {
-    tickGame(delta, state.clock.elapsedTime * 1000)
+    tickGame(Math.min(delta, 0.05), state.clock.elapsedTime * 1000)
     updateEngine(vehicle.speed, ui.muted, ui.started && Math.abs(vehicle.speed) > 0.2)
     if (impactPulse.strength > 2.2) {
       if (!ui.muted) playImpact(impactPulse.strength)
@@ -127,8 +128,8 @@ const Lights = ({ shadows }: { shadows: boolean }) => (
       castShadow={shadows}
       position={[36, 48, 18]}
       intensity={2.45}
-      shadow-mapSize-width={shadows ? 1024 : 512}
-      shadow-mapSize-height={shadows ? 1024 : 512}
+      shadow-mapSize-width={shadows ? 768 : 512}
+      shadow-mapSize-height={shadows ? 768 : 512}
       shadow-camera-left={-90}
       shadow-camera-right={90}
       shadow-camera-top={90}
@@ -195,9 +196,9 @@ export const GameCanvas = ({ low, shadows, onReady }: Props) => {
   return (
     <Canvas
       frameloop={hidden ? 'never' : 'always'}
-      dpr={low ? [1, 1.15] : [1, 1.6]}
+      dpr={low ? [1, 1] : [1, 1.35]}
       shadows={shadows}
-      camera={{ position: [8, 7, 28], fov: low ? 56 : 42, near: 0.1, far: 260 }}
+      camera={{ position: [8, 7, 28], fov: low ? 56 : 42, near: 0.1, far: 220 }}
       gl={{ antialias: !low, powerPreference: 'high-performance', alpha: false }}
       onCreated={({ gl }) => {
         gl.setClearColor('#8ec8ea')

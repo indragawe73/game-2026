@@ -96,7 +96,7 @@ export const ReadCv = () => (
   </main>
 )
 
-export const GameHud = ({ webgl }: { webgl: boolean }) => {
+export const GameHud = ({ webgl, bootReady = true }: { webgl: boolean; bootReady?: boolean }) => {
   const state = useGameUi()
   const stick = useRef<HTMLDivElement>(null)
   const active = checkpoints.find((item) => item.id === state.activeId) ?? null
@@ -155,6 +155,7 @@ export const GameHud = ({ webgl }: { webgl: boolean }) => {
   }
 
   if (!state.started) {
+    if (!bootReady) return null
     return (
       <div className="hud">
         <button

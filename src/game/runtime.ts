@@ -69,7 +69,8 @@ export const ui: GameUi = {
 }
 
 const emit = () => {
-  const next = JSON.stringify({ ...ui, speed: 0 })
+  // Cheap fingerprint — avoid JSON.stringify every physics frame (was hitching the drive loop).
+  const next = `${ui.started}|${ui.menuOpen}|${ui.mapOpen}|${ui.readMode}|${ui.muted}|${ui.lowQuality}|${ui.activeId}|${ui.visited.length}|${ui.toast}`
   if (next === snapshot) return
   snapshot = next
   listeners.forEach((listener) => listener())

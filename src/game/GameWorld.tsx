@@ -5,6 +5,7 @@ import { checkpoints } from './checkpoints'
 import { makeGlyph, makeSignPlate } from './labels'
 import { ui } from './runtime'
 import { CareerProp } from './CareerProp'
+import { LandmarkGate } from './LandmarkGate'
 import { BlueBirdTaxi, CarnivalBooth, ContactMysteryBox, ConvenienceStore, ExhibitionStall, FruitStore, KlemaBuilding, OrbitSevenEleven, RetailBuilding, RetailCircuit, RetailCrates, SummerCottage, retailBuildingSeed } from './RetailCrates'
 import { CoastBoats, CoastOcean, CoastPlants, CoastRocks, CoastTerrain } from './Seacoast'
 import { VanModel } from './VanModel'
@@ -111,57 +112,75 @@ const Signs = () => {
             ) : null}
             {item.id === 'klikeat' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y, 0]}>
-                <CareerProp id="klikeat">
-                  <SummerCottage />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z} radius={56}>
+                  <CareerProp id="klikeat">
+                    <SummerCottage />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.id === 'homecredit' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y - 0.12, 0]}>
-                <CareerProp id="homecredit">
-                  <CarnivalBooth />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z} radius={56}>
+                  <CareerProp id="homecredit">
+                    <CarnivalBooth />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.id === 'docart' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y - 0.04, 0]}>
-                <CareerProp id="docart">
-                  <FruitStore />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z}>
+                  <CareerProp id="docart">
+                    <FruitStore />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.id === 'blanja' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y - 0.04, 0]}>
-                <CareerProp id="blanja">
-                  <ConvenienceStore />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z}>
+                  <CareerProp id="blanja">
+                    <ConvenienceStore />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.id === 'bluebird' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y - 0.03, 0]}>
-                <CareerProp id="bluebird">
-                  <BlueBirdTaxi />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z}>
+                  <CareerProp id="bluebird">
+                    <BlueBirdTaxi />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.id === 'ats' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y, 0]}>
-                <CareerProp id="ats">
-                  <ExhibitionStall />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z}>
+                  <CareerProp id="ats">
+                    <ExhibitionStall />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.id === 'klema' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y - 0.04, 0]}>
-                <CareerProp id="klema">
-                  <KlemaBuilding />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z} radius={52}>
+                  <CareerProp id="klema">
+                    <KlemaBuilding />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.id === 'orbit-3' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y - 0.04, 0]}>
-                <CareerProp id="orbit-3">
-                  <OrbitSevenEleven />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z}>
+                  <CareerProp id="orbit-3">
+                    <OrbitSevenEleven />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.id === 'contact' ? (
               <group position={[0, terrainSurfaceHeight(item.x, item.z) - y - 0.02, 0]}>
-                <CareerProp id="contact">
-                  <ContactMysteryBox />
-                </CareerProp>
+                <LandmarkGate x={item.x} z={item.z}>
+                  <CareerProp id="contact">
+                    <ContactMysteryBox />
+                  </CareerProp>
+                </LandmarkGate>
               </group>
             ) : item.kind === 'career' || item.kind === 'project' ? (
               <group position={[0, 0, 0]}>

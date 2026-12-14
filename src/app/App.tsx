@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CanvasBoundary } from './CanvasBoundary'
+import { LoadingScreen } from '../components/LoadingScreen/LoadingScreen'
 
 const GameCanvas = lazy(() => import('../game/GameCanvas').then((module) => ({ default: module.GameCanvas })))
 import { GameHud } from '../game/GameHud'
@@ -77,20 +78,12 @@ export const App = () => {
         </div>
       ) : null}
       {showGame && !ready ? (
-        <div className="boot" role="status" aria-live="polite">
-          <p>Indra Putra</p>
-          {assetLoad.error ? (
-            <p>The island could not finish loading. Open Read CV for the career details.</p>
-          ) : (
-            <p>
-              Loading the island
-              {assetLoad.total > 0 ? ` · ${assetLoad.loaded} / ${assetLoad.total}` : ''}
-            </p>
-          )}
+        <>
+          <LoadingScreen loaded={assetLoad.loaded} total={assetLoad.total} error={assetLoad.error || undefined} />
           <span hidden>{loadTick}</span>
-        </div>
+        </>
       ) : null}
-      <GameHud webgl={webgl} />
+      <GameHud webgl={webgl} bootReady={ready || !showGame} />
       {showGame ? <p className="sr-only">Drive with WASD or the arrow keys. Press M to open the map and jump to a CV checkpoint.</p> : null}
       <span hidden>{ui.started ? 'driving' : 'idle'}</span>
     </div>

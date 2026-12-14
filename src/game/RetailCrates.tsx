@@ -223,7 +223,8 @@ export const SummerCottage = () => {
   const gltf = useLoader(GLTFLoader, '/models/summer-cottage.glb', extendLoader)
   const model = useMemo(() => {
     const root = gltf.scene.clone(true)
-    prepareModel(root, true)
+    // High-poly original — skip shadow maps to keep the drive loop smooth.
+    prepareModel(root, false)
     root.updateMatrixWorld(true)
     const size = new Box3().setFromObject(root).getSize(new Vector3())
     root.scale.setScalar(COTTAGE_SPAN / Math.max(size.x, size.z, 0.001))
@@ -432,7 +433,7 @@ export const KlemaBuilding = () => {
   const gltf = useLoader(GLTFLoader, '/models/klema-building.glb', extendLoader)
   const model = useMemo(() => {
     const root = gltf.scene.clone(true)
-    prepareModel(root, true)
+    prepareModel(root, false)
     root.traverse((node) => {
       if (!(node instanceof Mesh)) return
       const material = Array.isArray(node.material) ? node.material[0] : node.material
@@ -461,7 +462,7 @@ export const FruitStore = () => {
   const gltf = useLoader(GLTFLoader, '/models/fruit-store.glb', extendLoader)
   const model = useMemo(() => {
     const root = gltf.scene.clone(true)
-    prepareModel(root, true)
+    prepareModel(root, false)
     root.updateMatrixWorld(true)
     const size = new Box3().setFromObject(root).getSize(new Vector3())
     root.scale.setScalar(FRUIT_STORE_SPAN / Math.max(size.x, size.z, 0.001))
@@ -480,7 +481,8 @@ export const CarnivalBooth = () => {
   const gltf = useLoader(GLTFLoader, '/models/carnival.glb', extendLoader)
   const model = useMemo(() => {
     const root = gltf.scene.clone(true)
-    prepareModel(root, true)
+    // ~1M+ verts — casting shadows tanks frame time.
+    prepareModel(root, false)
     root.updateMatrixWorld(true)
     const size = new Box3().setFromObject(root).getSize(new Vector3())
     root.scale.setScalar(CARNIVAL_SPAN / Math.max(size.x, size.z, 0.001))
