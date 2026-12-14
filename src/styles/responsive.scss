@@ -1,0 +1,162 @@
+@media (max-width: 800px) {
+  :root {
+    --nav-h: 64px;
+  }
+
+  .nav {
+    align-items: center;
+    padding: 8px 14px;
+  }
+
+  .nav-label,
+  .nav-actions .cv-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .nav-actions {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .nav-actions a,
+  .nav-actions button {
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+    padding: 6px;
+  }
+
+  .chapter-nav {
+    top: auto;
+    bottom: 12px;
+    right: 0;
+    left: 0;
+    transform: none;
+    display: flex;
+    justify-content: center;
+  }
+
+  .chapter-nav ol {
+    flex-direction: row;
+    gap: 4px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .chapter-nav button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .chapter {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    bottom: 64px;
+  }
+
+  .experience-copy,
+  .experience-copy[data-stop='0'],
+  .experience-copy[data-stop='1'],
+  .experience-copy[data-stop='2'] {
+    left: 16px;
+    right: 16px;
+    top: auto;
+    bottom: 58px;
+    width: auto;
+  }
+
+  .experience-copy[data-stop='3'] {
+    top: calc(var(--nav-h) + 12px);
+    right: 16px;
+    bottom: auto;
+    width: auto;
+  }
+
+  .experience-copy .section-line,
+  .experience-copy .earlier-note {
+    display: none;
+  }
+
+  .career-title {
+    margin-top: 10px;
+    font-size: 2.15rem;
+  }
+
+  .experience-copy .lede {
+    font-size: 1.02rem;
+  }
+
+  .career-notes li:nth-child(n + 2) {
+    display: none;
+  }
+
+  .career-facts,
+  .career-when,
+  .career-stack {
+    font-size: 0.92rem;
+  }
+
+  .earlier-note {
+    font-size: 0.72rem;
+  }
+
+  .experience-run {
+    height: 360dvh;
+  }
+}
+
+@media (min-width: 900px) {
+  .project-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint svg,
+  .chapter,
+  .experience-copy,
+  .loader {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .nav,
+  .progress,
+  .chapter-nav,
+  .loader,
+  .scroll-hint,
+  .canvas-frame {
+    display: none !important;
+  }
+
+  .experience-run {
+    height: auto;
+  }
+
+  .experience-stage {
+    position: static;
+    height: auto;
+  }
+
+  .chapter,
+  .chapter.is-active {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    width: auto;
+    color: black;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+}

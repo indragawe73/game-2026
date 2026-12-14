@@ -1,0 +1,660 @@
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Nunito');
+}
+
+html,
+body,
+#root,
+.game-root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: #8ec8ea;
+  color: #1c261f;
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
+}
+
+.game-root {
+  position: relative;
+  background: #8ec8ea;
+}
+
+.canvas-shell,
+.canvas-shell canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.game-root {
+  overflow-x: hidden;
+}
+
+.boot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  background: #16324a;
+  color: #fff6e4;
+  z-index: 4;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 24px;
+}
+
+.boot p {
+  margin: 0;
+}
+
+.boot p:first-child {
+  font-size: 28px;
+  letter-spacing: 0.02em;
+}
+
+/* Game-style click cursor (hand) on interactive HUD controls */
+$click-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff6e4' stroke='%231d5f86' stroke-width='2' d='M8 3v16l3-2 2 8h4l-2-8h3l8-5V3z'/%3E%3C/svg%3E") 6 2, pointer;
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #1f5d84;
+  outline-offset: 3px;
+}
+
+.hud button,
+.hud a,
+.read-cv a,
+.read-cv button,
+.map-pin,
+.start-hit {
+  cursor: $click-cursor;
+}
+
+.hud button:hover,
+.hud a:hover,
+.read-cv a:hover,
+.read-cv button:hover {
+  color: #123d58;
+  filter: brightness(1.04);
+}
+
+.hud button:active:not(.map-pin),
+.hud a:active,
+.read-cv button:active,
+.map-board > button:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 0 0 2px rgba(247, 238, 220, 0.85),
+    0 2px 0 #1a4f70,
+    0 4px 10px rgba(28, 58, 74, 0.18) !important;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hud button,
+.hud a,
+.hud .menu-panel,
+.hud .map-overlay,
+.hud .checkpoint-card,
+.hud .touch-pad,
+.hud .start-hit {
+  pointer-events: auto;
+}
+
+.start-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #fff8ea;
+  cursor: $click-cursor;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 40%, rgba(94, 196, 200, 0.28), transparent 60%),
+    linear-gradient(160deg, #0d2a3f 0%, #1a5570 42%, #3f97c4 78%, #8ec8ea 100%);
+  pointer-events: auto;
+}
+
+.start-hit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 78%, rgba(232, 210, 160, 0.35), transparent 28%),
+    radial-gradient(circle at 82% 22%, rgba(255, 248, 232, 0.12), transparent 26%);
+  pointer-events: none;
+}
+
+.start-cover {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(520px, calc(100vw - 40px));
+  padding: 36px 32px 40px;
+  text-align: center;
+  border-radius: 28px 34px 24px 30px;
+  border: 5px solid #245f86;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 240, 0.55), transparent 30%),
+    repeating-linear-gradient(180deg, #f7eed8 0 18px, #efdfbe 18px 20px, #f4e7cc 20px 38px);
+  color: #1d4f6e;
+  box-shadow:
+    inset 0 0 0 3px #fbf4e4,
+    0 8px 0 #1a4f70,
+    0 24px 48px rgba(8, 28, 42, 0.45);
+}
+
+.start-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #2f7eaa;
+  background: #fff6e4;
+  color: #1d5f86;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.start-cover strong {
+  font-size: clamp(40px, 8vw, 72px);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: #164864;
+  text-shadow: 0 3px 0 rgba(255, 248, 232, 0.9);
+}
+
+.start-cover em {
+  font-style: normal;
+  font-size: clamp(16px, 2.6vw, 22px);
+  font-weight: 700;
+  color: #2f7eaa;
+}
+
+.start-cta {
+  margin-top: 10px;
+  display: inline-block;
+  padding: 14px 28px 16px;
+  border-radius: 18px 22px 16px 20px;
+  border: 3px solid #1a4f70;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 240, 0.8), transparent 45%),
+    linear-gradient(180deg, #ffe08a 0%, #f0a23a 100%);
+  color: #5a3208;
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 232, 0.85),
+    0 5px 0 #a86512,
+    0 12px 22px rgba(28, 58, 74, 0.28);
+  animation: start-pulse 1.6s ease-in-out infinite;
+}
+
+.start-cover small {
+  max-width: 34ch;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #3d6d86;
+}
+
+@keyframes start-pulse {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-cta {
+    animation: none;
+  }
+}
+
+.hud-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.hud-top--quiet h1,
+.hud-top--quiet p {
+  opacity: 0;
+}
+
+.hud-top h1 {
+  margin: 0;
+  font-size: 18px;
+  color: #1d5f86;
+  text-align: center;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 248, 232, 0.35), transparent 42%),
+    repeating-linear-gradient(180deg, #f6ebd4 0 10px, #f1e2c2 10px 12px);
+  border: 3px solid #2f7eaa;
+  box-shadow: inset 0 0 0 2px #f7eedc, 0 8px 16px rgba(28, 58, 74, 0.16);
+}
+
+.hud-top p {
+  margin: 4px 0 0;
+  text-align: center;
+  color: #1d4f6e;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.7);
+}
+
+.hud-btn,
+.map-btn,
+.menu-actions button,
+.card-links button,
+.card-links a,
+.read-cv button,
+.map-board > button,
+.menu-list button,
+.touch-actions button {
+  border: 3px solid #245f86;
+  border-radius: 18px 22px 16px 20px;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 240, 0.72) 0%, rgba(255, 248, 232, 0.15) 38%, transparent 55%),
+    linear-gradient(180deg, #f8edd4 0%, #e8d0a4 100%);
+  color: #1a5578;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 12px 18px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 232, 0.95),
+    inset 0 -4px 0 rgba(170, 130, 70, 0.22),
+    0 5px 0 #1a4f70,
+    0 10px 18px rgba(28, 58, 74, 0.22);
+  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+
+.controls-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px 20px 14px 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 248, 232, 0.45), transparent 46%),
+    repeating-linear-gradient(180deg, #f6ebd4 0 10px, #f1e2c2 10px 12px);
+  border: 3px solid #245f86;
+  color: #1d4f6e;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 2px #f7eedc,
+    0 5px 0 #1a4f70,
+    0 10px 18px rgba(28, 58, 74, 0.16);
+}
+
+.toast {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #173024;
+  color: #fff6e4;
+}
+
+.checkpoint-card {
+  position: absolute;
+  right: 18px;
+  bottom: 72px;
+  width: min(400px, calc(100vw - 28px));
+  max-height: 46vh;
+  overflow: auto;
+  padding: 18px 20px;
+  border-radius: 22px 28px 20px 26px;
+  background:
+    linear-gradient(180deg, rgba(255, 248, 232, 0.42), transparent 24%),
+    repeating-linear-gradient(180deg, #f6ebd4 0 18px, #f0e0be 18px 20px, #f3e6cc 20px 38px);
+  color: #1d4f6e;
+  border: 4px solid #2f7eaa;
+  box-shadow:
+    inset 0 0 0 3px #f7eedc,
+    inset 0 0 0 6px rgba(47, 126, 170, 0.28),
+    0 16px 32px rgba(28, 58, 74, 0.22);
+  animation: panel-rise 220ms ease-out;
+}
+
+@keyframes panel-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkpoint-card {
+    animation: none;
+  }
+}
+
+.checkpoint-card h2,
+.menu-panel h2,
+.map-board h2,
+.read-cv h1,
+.read-cv h2 {
+  margin: 0 0 8px;
+  color: #1d5f86;
+}
+
+.checkpoint-card p,
+.menu-panel p {
+  margin: 0 0 6px;
+  line-height: 1.4;
+}
+
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  color: #2f7eaa;
+}
+
+.tags {
+  color: #3d6d86;
+  font-size: 13px;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.card-links a {
+  text-decoration: none;
+}
+
+.menu-panel {
+  position: absolute;
+  top: 68px;
+  left: 16px;
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+  padding: 22px 20px 20px;
+  border-radius: 26px 32px 24px 30px;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 240, 0.55), transparent 28%),
+    repeating-linear-gradient(180deg, #f7eed8 0 18px, #efdfbe 18px 20px, #f4e7cc 20px 38px);
+  color: #1d4f6e;
+  border: 5px solid #245f86;
+  box-shadow:
+    inset 0 0 0 3px #fbf4e4,
+    inset 0 0 0 7px rgba(47, 126, 170, 0.22),
+    0 8px 0 #1a4f70,
+    0 20px 36px rgba(28, 58, 74, 0.28);
+}
+
+.menu-panel h2 {
+  margin: 0 0 10px;
+  font-size: 1.55rem;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 0 rgba(255, 248, 232, 0.8);
+}
+
+.menu-panel > p {
+  margin: 0 0 16px;
+  padding: 0 2px;
+  line-height: 1.5;
+}
+
+.menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-list li {
+  margin: 0;
+}
+
+.menu-list button {
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px 15px;
+  font-size: 0.95rem;
+  line-height: 1.25;
+  border-radius: 16px 20px 14px 18px;
+  color: #184e70;
+}
+
+.menu-list button:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 252, 240, 0.85) 0%, rgba(255, 248, 232, 0.2) 38%, transparent 55%),
+    linear-gradient(180deg, #fff4dc 0%, #f0d59a 100%);
+}
+
+.menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.menu-actions button {
+  flex: 1 1 calc(50% - 10px);
+  min-width: 110px;
+  text-align: center;
+  padding: 11px 14px 13px;
+  font-size: 0.9rem;
+}
+
+.map-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+}
+
+.map-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 24, 32, 0.45);
+}
+
+.map-board {
+  width: min(520px, calc(100vw - 32px));
+  padding: 16px;
+  border-radius: 18px;
+  background: #163044;
+  color: #f4f7fb;
+}
+
+.map-surface {
+  position: relative;
+  height: min(420px, 62vh);
+  margin: 12px 0;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 50%, #6faf55 0 58%, #d8bf84 68%, #3f97c4 78%);
+}
+
+.map-pin {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid #1a4f70;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #fff4dc, #e8c98a);
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 3px 0 #1a4f70, 0 6px 10px rgba(28, 58, 74, 0.25);
+  cursor: $click-cursor;
+}
+
+.map-pin:hover {
+  filter: brightness(1.08);
+}
+
+.map-pin.visited {
+  background: #f0b429;
+}
+
+.map-car {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f0a23a;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7);
+}
+
+.touch-pad {
+  display: none;
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 64px;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.stick {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgba(244, 230, 200, 0.72);
+  border: 3px solid #2f7eaa;
+}
+
+.touch-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.touch-actions button {
+  min-width: 88px;
+}
+
+.read-cv {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 28px min(8vw, 72px) 64px;
+  background:
+    linear-gradient(180deg, #8ec8ea 0, #d7eef6 140px, #f3e2bc 280px, #f6ebd4 100%);
+  color: #1d4f6e;
+}
+
+.read-cv article,
+.read-cv section {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 248, 232, 0.4), transparent 28%),
+    repeating-linear-gradient(180deg, #f7eedc 0 18px, #f1e2c2 18px 20px);
+  border: 3px solid #2f7eaa;
+  box-shadow: inset 0 0 0 2px #f7eedc;
+}
+
+.read-cv h3 {
+  color: #1d5f86;
+}
+
+.read-cv button {
+  margin-top: 8px;
+}
+
+.fallback-note {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 12px 18px;
+  background: #173024;
+  color: #fff6e4;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 768px) {
+  .start-cover {
+    padding: 28px 20px 32px;
+    gap: 10px;
+  }
+
+  .hud-top h1 {
+    font-size: 15px;
+  }
+
+  .checkpoint-card {
+    left: 12px;
+    right: 12px;
+    bottom: 196px;
+    width: auto;
+    max-height: 28vh;
+  }
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+  .touch-pad {
+    display: flex;
+  }
+
+  .controls-hint {
+    display: none;
+  }
+
+  .checkpoint-card {
+    left: 14px;
+    right: 14px;
+    bottom: 188px;
+    width: auto;
+    max-height: 32vh;
+  }
+}

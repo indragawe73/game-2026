@@ -1,0 +1,22 @@
+:root {
+  --primary: #01321c;
+  --secondary: #ffefcd;
+  --tertiary: #f8a41e;
+  --bg: #01321c;
+  --navy: #012418;
+  --surface: #024028;
+  --purple: #f8a41e;
+  --lavender: #f8a41e;
+  --sky: #f8a41e;
+  --text: #ffefcd;
+  --muted: rgba(255, 239, 205, 0.76);
+  --line: rgba(255, 239, 205, 0.22);
+  --font-sans: 'Inter', 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-ui: 'Manrope', 'Segoe UI', sans-serif;
+  --nav-h: 76px;
+  --z-nav: 30;
+  --z-overlay: 12;
+  --z-loader: 50;
+  color-scheme: dark;
+}
