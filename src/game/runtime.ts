@@ -44,8 +44,12 @@ export const input: DriveInput & {
 export const keys = new Set<string>()
 
 export const touch = {
+  /** Analog stick contribution (−1…1). */
   throttle: 0,
   steer: 0,
+  /** Discrete D-pad / hold-button contribution (−1…1). */
+  btnThrottle: 0,
+  btnSteer: 0,
   brake: false,
   boost: false,
   jump: false,
@@ -90,8 +94,8 @@ const readKeyboard = () => {
   const back = keys.has('KeyS') || keys.has('ArrowDown')
   const left = keys.has('KeyA') || keys.has('ArrowLeft')
   const right = keys.has('KeyD') || keys.has('ArrowRight')
-  input.throttle = (forward ? 1 : 0) + (back ? -1 : 0) + touch.throttle
-  input.steer = (left ? 1 : 0) + (right ? -1 : 0) + touch.steer
+  input.throttle = (forward ? 1 : 0) + (back ? -1 : 0) + touch.throttle + touch.btnThrottle
+  input.steer = (left ? 1 : 0) + (right ? -1 : 0) + touch.steer + touch.btnSteer
   input.throttle = Math.max(-1, Math.min(1, input.throttle))
   input.steer = Math.max(-1, Math.min(1, input.steer))
   input.brake = keys.has('ControlLeft') || keys.has('KeyB') || touch.brake

@@ -47,9 +47,11 @@ body {
   z-index: 45;
   display: grid;
   place-items: center;
-  padding: 24px;
+  box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 16px max(12px, env(safe-area-inset-bottom, 0px));
   color: #fff8ea;
   pointer-events: auto;
+  overflow: auto;
 }
 
 .boot-stage {
@@ -78,11 +80,14 @@ body {
 }
 
 .boot-cta {
+  box-sizing: border-box;
   margin-top: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 210px;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
   padding: 14px 28px 16px;
   border-radius: 18px 22px 16px 20px;
   border: 3px solid #1a4f70;
@@ -90,9 +95,10 @@ body {
     linear-gradient(180deg, rgba(255, 252, 240, 0.8), transparent 45%),
     linear-gradient(180deg, #ffe08a 0%, #f0a23a 100%);
   color: #5a3208;
-  font-size: clamp(18px, 3vw, 26px);
+  font-size: clamp(16px, 3vw, 26px);
   font-weight: 800;
   letter-spacing: 0.04em;
+  white-space: nowrap;
   box-shadow:
     inset 0 0 0 2px rgba(255, 248, 232, 0.85),
     0 5px 0 #a86512,
@@ -130,7 +136,9 @@ body {
 }
 
 .boot-meter {
-  width: min(280px, 70vw);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 260px;
   height: 22px;
   margin-top: 4px;
   padding: 4px;
@@ -172,7 +180,7 @@ body {
 }
 
 .boot-cover small {
-  max-width: 34ch;
+  max-width: min(34ch, 100%);
 }
 
 @keyframes boot-enter {
@@ -295,13 +303,15 @@ a:focus-visible {
   border: 0;
   display: grid;
   place-items: center;
-  padding: 24px;
+  box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 16px max(12px, env(safe-area-inset-bottom, 0px));
   color: #fff8ea;
   cursor: $click-cursor;
   background:
     radial-gradient(ellipse 90% 70% at 50% 40%, rgba(94, 196, 200, 0.28), transparent 60%),
     linear-gradient(160deg, #0d2a3f 0%, #1a5570 42%, #3f97c4 78%, #8ec8ea 100%);
   pointer-events: auto;
+  overflow: auto;
 }
 
 .start-hit::before {
@@ -317,10 +327,12 @@ a:focus-visible {
 .start-cover {
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
   display: grid;
   justify-items: center;
   gap: 12px;
-  width: min(520px, calc(100vw - 40px));
+  width: min(520px, 100%);
+  max-width: 100%;
   padding: 36px 32px 40px;
   text-align: center;
   border-radius: 28px 34px 24px 30px;
@@ -349,11 +361,13 @@ a:focus-visible {
 }
 
 .start-cover strong {
-  font-size: clamp(40px, 8vw, 72px);
+  max-width: 100%;
+  font-size: clamp(32px, 8vw, 72px);
   line-height: 1.05;
   letter-spacing: 0.02em;
   color: #164864;
   text-shadow: 0 3px 0 rgba(255, 248, 232, 0.9);
+  overflow-wrap: anywhere;
 }
 
 .start-cover em {
@@ -364,8 +378,11 @@ a:focus-visible {
 }
 
 .start-cta {
+  box-sizing: border-box;
   margin-top: 10px;
   display: inline-block;
+  width: auto;
+  max-width: 100%;
   padding: 14px 28px 16px;
   border-radius: 18px 22px 16px 20px;
   border: 3px solid #1a4f70;
@@ -373,9 +390,10 @@ a:focus-visible {
     linear-gradient(180deg, rgba(255, 252, 240, 0.8), transparent 45%),
     linear-gradient(180deg, #ffe08a 0%, #f0a23a 100%);
   color: #5a3208;
-  font-size: clamp(18px, 3vw, 26px);
+  font-size: clamp(16px, 3vw, 26px);
   font-weight: 800;
   letter-spacing: 0.04em;
+  white-space: nowrap;
   box-shadow:
     inset 0 0 0 2px rgba(255, 248, 232, 0.85),
     0 5px 0 #a86512,
@@ -384,7 +402,7 @@ a:focus-visible {
 }
 
 .start-cover small {
-  max-width: 34ch;
+  max-width: min(34ch, 100%);
   font-size: 0.92rem;
   line-height: 1.45;
   color: #3d6d86;
@@ -665,32 +683,65 @@ a:focus-visible {
 .map-overlay {
   position: absolute;
   inset: 0;
+  z-index: 60;
   display: grid;
   place-items: center;
-  background: rgba(10, 24, 32, 0.45);
+  padding: 12px;
+  background: rgba(10, 24, 32, 0.55);
+  pointer-events: auto;
 }
 
 .map-board {
-  width: min(520px, calc(100vw - 32px));
-  padding: 16px;
+  position: relative;
+  z-index: 1;
+  width: min(520px, calc(100vw - 24px));
+  max-height: min(92vh, 720px);
+  overflow: auto;
+  padding: 14px 14px 16px;
   border-radius: 18px;
   background: #163044;
   color: #f4f7fb;
+  box-shadow: 0 12px 36px rgba(8, 24, 36, 0.45);
+}
+
+.map-board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.map-board-top h2 {
+  margin: 0;
+}
+
+.map-close,
+.map-close-wide {
+  min-height: 44px;
+  min-width: 88px;
+  padding: 10px 16px;
+  font-weight: 800;
+}
+
+.map-close-wide {
+  width: 100%;
+  margin-top: 4px;
 }
 
 .map-surface {
   position: relative;
-  height: min(420px, 62vh);
+  height: min(420px, 52vh);
   margin: 12px 0;
   border-radius: 16px;
   background:
     radial-gradient(circle at 50% 50%, #6faf55 0 58%, #d8bf84 68%, #3f97c4 78%);
+  touch-action: none;
 }
 
 .map-pin {
   position: absolute;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 2px solid #1a4f70;
   border-radius: 3px;
@@ -698,6 +749,12 @@ a:focus-visible {
   transform: translate(-50%, -50%) rotate(45deg);
   box-shadow: 0 3px 0 #1a4f70, 0 6px 10px rgba(28, 58, 74, 0.25);
   cursor: $click-cursor;
+  /* Bigger hit target on phones without changing the diamond look. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
 }
 
 .map-pin:hover {
@@ -723,17 +780,75 @@ a:focus-visible {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: 64px;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  z-index: 8;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.touch-drive,
+.touch-actions,
+.touch-pad .stick,
+.touch-pad button {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-drive {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .stick {
+  position: relative;
   width: 112px;
   height: 112px;
   border-radius: 50%;
-  background: rgba(244, 230, 200, 0.72);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 248, 232, 0.35), transparent 55%),
+    rgba(244, 230, 200, 0.72);
   border: 3px solid #2f7eaa;
+  box-shadow: inset 0 0 0 2px rgba(255, 248, 232, 0.55), 0 4px 0 #1a4f70;
+}
+
+.stick::after {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: rgba(45, 110, 150, 0.35);
+  border: 2px solid rgba(255, 248, 232, 0.55);
+  pointer-events: none;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: 52px 52px 52px;
+  grid-template-rows: 48px 48px 48px;
+  gap: 6px;
+  grid-template-areas:
+    '. up .'
+    'left . right'
+    '. down .';
+}
+
+.dpad-up { grid-area: up; }
+.dpad-left { grid-area: left; }
+.dpad-right { grid-area: right; }
+.dpad-down { grid-area: down; }
+
+.touch-dpad button {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 800;
 }
 
 .touch-actions {
@@ -742,7 +857,47 @@ a:focus-visible {
 }
 
 .touch-actions button {
-  min-width: 88px;
+  min-width: 96px;
+  min-height: 48px;
+  font-weight: 800;
+}
+
+.touch-boost {
+  background:
+    linear-gradient(180deg, rgba(255, 252, 240, 0.8), transparent 45%),
+    linear-gradient(180deg, #ffe08a 0%, #f0a23a 100%) !important;
+  color: #5a3208 !important;
+}
+
+.rotate-hint {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 72px;
+  z-index: 25;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 14px 16px;
+  text-align: center;
+  border-radius: 18px;
+  border: 3px solid #1a4f70;
+  background:
+    linear-gradient(180deg, rgba(255, 252, 240, 0.55), transparent 40%),
+    #f4e7cc;
+  color: #1d4f6e;
+  box-shadow: 0 6px 0 #1a4f70, 0 14px 28px rgba(8, 28, 42, 0.28);
+  pointer-events: auto;
+}
+
+.rotate-hint p {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.rotate-hint button {
+  min-height: 44px;
 }
 
 .read-cv {
@@ -793,9 +948,47 @@ a:focus-visible {
 }
 
 @media (max-width: 768px) {
-  .start-cover {
-    padding: 28px 20px 32px;
+  .start-cover,
+  .boot-cover {
+    width: min(320px, 100%);
+    max-width: 320px;
+    padding: 24px 16px 28px;
     gap: 10px;
+  }
+
+  .start-cover strong {
+    font-size: clamp(28px, 9vw, 36px);
+  }
+
+  .start-cover em {
+    font-size: 0.95rem;
+  }
+
+  .start-badge {
+    font-size: 0.7rem;
+    padding: 5px 10px;
+  }
+
+  .start-cta,
+  .boot-cta {
+    width: auto;
+    max-width: 100%;
+    font-size: 0.95rem;
+    padding: 12px 18px 14px;
+    white-space: nowrap;
+  }
+
+  .boot-meter {
+    max-width: 100%;
+  }
+
+  .boot-status {
+    font-size: 0.8rem;
+  }
+
+  .start-cover small,
+  .boot-cover small {
+    font-size: 0.82rem;
   }
 
   .hud-top h1 {
@@ -816,6 +1009,10 @@ a:focus-visible {
     display: flex;
   }
 
+  .map-btn--desktop {
+    display: none;
+  }
+
   .controls-hint {
     display: none;
   }
@@ -823,8 +1020,104 @@ a:focus-visible {
   .checkpoint-card {
     left: 14px;
     right: 14px;
-    bottom: 188px;
+    bottom: 220px;
     width: auto;
-    max-height: 32vh;
+    max-height: 28vh;
+  }
+}
+
+/* Landscape phone — dual-stick game layout */
+@media (pointer: coarse) and (orientation: landscape), (max-height: 480px) and (orientation: landscape) {
+  .hud-top {
+    top: 8px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .hud-top h1 {
+    font-size: 14px;
+  }
+
+  .hud-top p {
+    font-size: 11px;
+  }
+
+  .hud-btn {
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+
+  .touch-pad {
+    left: max(10px, env(safe-area-inset-left, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    align-items: flex-end;
+  }
+
+  .touch-drive {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .stick {
+    width: 118px;
+    height: 118px;
+  }
+
+  .touch-dpad {
+    grid-template-columns: 56px 56px 56px;
+    grid-template-rows: 52px 52px 52px;
+  }
+
+  .touch-actions {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .touch-actions button {
+    min-width: 86px;
+    min-height: 52px;
+  }
+
+  .checkpoint-card {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: 12px;
+    width: min(320px, 42vw);
+    max-height: 48vh;
+  }
+
+  .map-surface {
+    height: min(320px, 58vh);
+  }
+
+  .map-board {
+    width: min(560px, calc(100vw - 48px));
+  }
+
+  .rotate-hint {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  .touch-drive {
+    max-width: 170px;
+  }
+
+  .stick {
+    width: 100px;
+    height: 100px;
+  }
+
+  .touch-dpad {
+    grid-template-columns: 46px 46px 46px;
+    grid-template-rows: 44px 44px 44px;
+    gap: 5px;
+  }
+
+  .touch-actions button {
+    min-width: 84px;
   }
 }

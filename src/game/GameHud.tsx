@@ -29,6 +29,31 @@ const useGameUi = () => {
   return getGameUi()
 }
 
+/** Hold-to-drive buttons: capture pointer so mobile finger-slide does not cancel Boost. */
+const holdFlag =
+  (key: 'boost' | 'brake' | 'jump') =>
+  (event: ReactPointerEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    touch[key] = true
+  }
+
+const releaseFlag = (key: 'boost' | 'brake' | 'jump') => () => {
+  touch[key] = false
+}
+
+const holdAxis =
+  (axis: 'btnThrottle' | 'btnSteer', value: number) =>
+  (event: ReactPointerEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    touch[axis] = value
+  }
+
+const releaseAxis = (axis: 'btnThrottle' | 'btnSteer') => () => {
+  touch[axis] = 0
+}
+
 const mapPoint = (x: number, z: number) => ({
   left: `${((x + 82) / 164) * 100}%`,
   top: `${((z + 76) / 152) * 100}%`,
@@ -101,6 +126,10 @@ export const GameHud = ({ webgl, bootReady = true }: { webgl: boolean; bootReady
   const stick = useRef<HTMLDivElement>(null)
   const active = checkpoints.find((item) => item.id === state.activeId) ?? null
   const [car, setCar] = useState({ x: vehicle.x, z: vehicle.z })
+  const [portrait, setPortrait] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(orientation: portrait) and (pointer: coarse)').matches : false,
+  )
+  const [rotateDismissed, setRotateDismissed] = useState(false)
 
   useEffect(() => {
     if (!state.mapOpen) return
@@ -108,6 +137,25 @@ export const GameHud = ({ webgl, bootReady = true }: { webgl: boolean; bootReady
     const id = window.setInterval(() => setCar({ x: vehicle.x, z: vehicle.z }), 120)
     return () => window.clearInterval(id)
   }, [state.mapOpen])
+
+  useEffect(() => {
+    if (!(state.mapOpen || state.menuOpen)) return
+    touch.throttle = 0
+    touch.steer = 0
+    touch.btnThrottle = 0
+    touch.btnSteer = 0
+    touch.boost = false
+    touch.brake = false
+    touch.jump = false
+  }, [state.mapOpen, state.menuOpen])
+
+  useEffect(() => {
+    const query = window.matchMedia('(orientation: portrait) and (pointer: coarse)')
+    const sync = () => setPortrait(query.matches)
+    sync()
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -140,6 +188,8 @@ export const GameHud = ({ webgl, bootReady = true }: { webgl: boolean; bootReady
     touch.steer = 0
     touch.throttle = 0
   }
+
+  const controlsLocked = state.mapOpen || state.menuOpen
 
   if (!webgl || state.readMode) {
     return (
@@ -180,7 +230,16 @@ export const GameHud = ({ webgl, bootReady = true }: { webgl: boolean; bootReady
   }
 
   return (
-    <div className="hud">
+    <div className={`hud${portrait ? ' hud--portrait' : ' hud--landscape'}`}>
+      {portrait && !rotateDismissed ? (
+        <div className="rotate-hint" role="status">
+          <p>Putar HP ke landscape biar kontrolnya seperti main game.</p>
+          <button type="button" onClick={() => setRotateDismissed(true)}>
+            Lanjut portrait
+          </button>
+        </div>
+      ) : null}
+
       <header className="hud-top">
         <button type="button" className="hud-btn" onClick={() => setMenuOpen(!state.menuOpen)}>
           Menu
@@ -266,14 +325,34 @@ export const GameHud = ({ webgl, bootReady = true }: { webgl: boolean; bootReady
         </aside>
       ) : null}
 
-      <button type="button" className="map-btn" aria-label="Open map" onClick={() => setMapOpen(!state.mapOpen)}>
+      <button
+        type="button"
+        className="map-btn map-btn--desktop"
+        aria-label="Open map"
+        onClick={() => setMapOpen(!state.mapOpen)}
+      >
         Map
       </button>
 
       {state.mapOpen ? (
-        <div className="map-overlay" role="dialog" aria-label="Island map">
-          <div className="map-board">
-            <h2>Map</h2>
+        <div
+          className="map-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Island map"
+          onClick={() => setMapOpen(false)}
+        >
+          <div
+            className="map-board"
+            onClick={(event) => event.stopPropagation()}
+            onPointerDown={(event) => event.stopPropagation()}
+          >
+            <div className="map-board-top">
+              <h2>Map</h2>
+              <button type="button" className="map-close" onClick={() => setMapOpen(false)}>
+                Close
+              </button>
+            </div>
             <div className="map-surface">
               {checkpoints.map((item) => (
                 <button
@@ -288,54 +367,105 @@ export const GameHud = ({ webgl, bootReady = true }: { webgl: boolean; bootReady
               ))}
               <span className="map-car" style={mapPoint(car.x, car.z)} />
             </div>
-            <button type="button" onClick={() => setMapOpen(false)}>
+            <button type="button" className="map-close-wide" onClick={() => setMapOpen(false)}>
               Close map
             </button>
           </div>
         </div>
       ) : null}
 
-      <div className="touch-pad">
-        <div
-          ref={stick}
-          className="stick"
-          onPointerDown={onStick}
-          onPointerMove={(event) => {
-            if (event.buttons) onStick(event)
-          }}
-          onPointerUp={clearStick}
-          onPointerLeave={clearStick}
-        />
-        <div className="touch-actions">
-          <button
-            type="button"
-            onPointerDown={() => { touch.boost = true }}
-            onPointerUp={() => { touch.boost = false }}
-            onPointerCancel={() => { touch.boost = false }}
-            onPointerLeave={() => { touch.boost = false }}
-          >
-            Boost
-          </button>
-          <button
-            type="button"
-            onPointerDown={() => { touch.brake = true }}
-            onPointerUp={() => { touch.brake = false }}
-            onPointerCancel={() => { touch.brake = false }}
-            onPointerLeave={() => { touch.brake = false }}
-          >
-            Brake
-          </button>
-          <button
-            type="button"
-            onPointerDown={() => { touch.jump = true }}
-            onPointerUp={() => { touch.jump = false }}
-            onPointerCancel={() => { touch.jump = false }}
-            onPointerLeave={() => { touch.jump = false }}
-          >
-            Jump
-          </button>
+      {!controlsLocked ? (
+        <div className="touch-pad">
+          <div className="touch-drive">
+            <div
+              ref={stick}
+              className="stick"
+              onPointerDown={(event) => {
+                event.preventDefault()
+                event.currentTarget.setPointerCapture(event.pointerId)
+                onStick(event)
+              }}
+              onPointerMove={(event) => {
+                if (event.buttons || event.pressure > 0) onStick(event)
+              }}
+              onPointerUp={clearStick}
+              onPointerCancel={clearStick}
+            />
+            <div className="touch-dpad" aria-label="Drive pad">
+              <button
+                type="button"
+                className="dpad-up"
+                aria-label="Forward"
+                onPointerDown={holdAxis('btnThrottle', 1)}
+                onPointerUp={releaseAxis('btnThrottle')}
+                onPointerCancel={releaseAxis('btnThrottle')}
+              >
+                ▲
+              </button>
+              <button
+                type="button"
+                className="dpad-left"
+                aria-label="Left"
+                onPointerDown={holdAxis('btnSteer', 1)}
+                onPointerUp={releaseAxis('btnSteer')}
+                onPointerCancel={releaseAxis('btnSteer')}
+              >
+                ◀
+              </button>
+              <button
+                type="button"
+                className="dpad-right"
+                aria-label="Right"
+                onPointerDown={holdAxis('btnSteer', -1)}
+                onPointerUp={releaseAxis('btnSteer')}
+                onPointerCancel={releaseAxis('btnSteer')}
+              >
+                ▶
+              </button>
+              <button
+                type="button"
+                className="dpad-down"
+                aria-label="Reverse"
+                onPointerDown={holdAxis('btnThrottle', -1)}
+                onPointerUp={releaseAxis('btnThrottle')}
+                onPointerCancel={releaseAxis('btnThrottle')}
+              >
+                ▼
+              </button>
+            </div>
+          </div>
+          <div className="touch-actions">
+            <button
+              type="button"
+              className="touch-boost"
+              onPointerDown={holdFlag('boost')}
+              onPointerUp={releaseFlag('boost')}
+              onPointerCancel={releaseFlag('boost')}
+            >
+              Boost
+            </button>
+            <button
+              type="button"
+              onPointerDown={holdFlag('brake')}
+              onPointerUp={releaseFlag('brake')}
+              onPointerCancel={releaseFlag('brake')}
+            >
+              Brake
+            </button>
+            <button
+              type="button"
+              onPointerDown={holdFlag('jump')}
+              onPointerUp={releaseFlag('jump')}
+              onPointerCancel={releaseFlag('jump')}
+            >
+              Jump
+            </button>
+            <button type="button" className="touch-map" onClick={() => setMapOpen(true)}>
+              Map
+            </button>
+          </div>
         </div>
-      </div>
+      ) : null}
     </div>
   )
 }
